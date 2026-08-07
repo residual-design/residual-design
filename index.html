@@ -20,30 +20,54 @@
           <p class="subtitle">
             David Matthews and Sam Kriegman
           </p>
-          <p class="lede">
+          <!-- <p class="lede">
             A clean Nerfies-style landing page for the paper, with dedicated slots for teaser figures,
             method illustrations, result panels, and supplementary media.
-          </p>
+          </p> -->
           <div class="hero-actions">
             <a class="button primary" href="paper.pdf" target="_blank" rel="noreferrer">Read paper</a>
-            <a class="button secondary" href="#figures">Add figures</a>
-            <a class="button ghost" href="Zero-Shot Robot Design with Residual Physics.mp4" target="_blank" rel="noreferrer">Watch video</a>
+            <!-- <a class="button secondary" href="#figures">Add figures</a> -->
+            <a class="button ghost" href="https://www.youtube.com/watch?v=UTUpAdbjtbc" target="_blank" rel="noreferrer">Watch video</a>
           </div>
         </div>
 
         <aside class="hero-media reveal">
           <div class="media-card teaser-card">
             <div class="media-label">Teaser</div>
-            <div class="placeholder-art">
-              <div class="placeholder-line wide"></div>
-              <div class="placeholder-line"></div>
-              <div class="placeholder-line narrow"></div>
+            <div class="teaser-stack">
+              <figure
+                class="teaser-item lightbox-trigger"
+                role="button"
+                tabindex="0"
+                data-lightbox-src="figures/fig1.pdf"
+                data-lightbox-type="pdf"
+                data-lightbox-title="Figure 1"
+                data-lightbox-caption="Designs emerge in the neural residual augmented environment that increase fitness in the true slush environment."
+                aria-label="Enlarge figure 1 teaser"
+              >
+                <img class="teaser-preview" src="figures/fig1.png" alt="Designs emerge in the neural residual augmented environment that increase fitness in the true slush environment" />
+                <figcaption>Designs emerge in the neural residual augmented environment that increase fitness in the true slush environment.</figcaption>
+              </figure>
+
+              <figure
+                class="teaser-item lightbox-trigger"
+                role="button"
+                tabindex="0"
+                data-lightbox-src="figures/fig5.png"
+                data-lightbox-type="img"
+                data-lightbox-title="Figure 5"
+                data-lightbox-caption="Physical validation."
+                aria-label="Enlarge figure 5 teaser"
+              >
+                <img class="teaser-preview" src="figures/fig5.png" alt="Figure 5: Physical validation" />
+                <figcaption>Physical validation.</figcaption>
+              </figure>
             </div>
-            <p>
-              Replace this block with a hero image such as <code>figures/teaser.png</code>.
-            </p>
+            <!-- <p> -->
+              <!-- Figure 1 and Figure 5 are both shown here. Click either one to open the full figure. -->
+            <!-- </p> -->
           </div>
-          <div class="media-card stats-card">
+          <!-- <div class="media-card stats-card">
             <div>
               <span class="stat-value">4</span>
               <span class="stat-label">figure slots</span>
@@ -56,7 +80,7 @@
               <span class="stat-value">1</span>
               <span class="stat-label">demo video</span>
             </div>
-          </div>
+          </div> -->
         </aside>
       </header>
 
@@ -64,54 +88,44 @@
         <section class="section reveal">
           <div class="section-heading">
             <p class="eyebrow">Abstract</p>
-            <h2>What this page is for</h2>
+            <!-- <h2>What this page is for</h2> -->
           </div>
           <div class="content-card prose">
             <p>
-              This template is intentionally simple: a polished header, a centered abstract block,
-              a media strip for results, and a gallery of figure placeholders you can replace with your own assets.
+                The automatic design of robots usually occurs in simulation
+                and remains challenging due to unmodeled dynamics 
+                that arise during deployment. 
+                These dynamics gaps are typically viewed as a nuisance to be
+                accommodated by domain randomization
+                or
+                removed by filtering the search space.
+                This prevents robots from acquiring  morphological innovations that
+                exploit the dynamics of their physical environment.
+                Recently neural networks have been trained to capture the residual dynamics missing from a base simulator, 
+                but this approach has been limited to control policy optimization in a predesigned robot; 
+                optimization could only exploit a fixed, morphology-specific subset of possible dynamics.
+                Here we show for the first time 
+                the evolution of a robot's body plan
+                in a neural augmented simulator.
+                This is a uniquely challenging problem as the 
+                body plan is optimized to exploit the full set of fitness-relevant dynamics---including those due to neural inaccuracies, which in effect 
+                rewards the exploitation of hallucinated dynamics.
+                We show that an ensemble of residual models can identify and avoid these hallucinations, and that morphologies optimized in our augmented training environment recover the majority of the performance degradation induced by the missing dynamics.
+                Although we 
+                study the dynamics gap
+                between simulations (of slush), 
+                which provides a convenient and transparent testbed, 
+                our approach only relies on data that could 
+                in principle
+                be
+                efficiently
+                collected in the real world.
+                We also validate the simulations by building an evolved design. Future work will extend our approach to simulation-reality gaps.
             </p>
-            <p>
+            <!-- <p>
               It is designed to feel close to the modern research-site style used by Nerfies while staying easy to
               edit in a plain static folder.
-            </p>
-          </div>
-        </section>
-
-        <section class="section reveal" id="figures">
-          <div class="section-heading">
-            <p class="eyebrow">Figures</p>
-            <h2>Where to place the paper visuals</h2>
-          </div>
-
-          <div class="figure-grid">
-            <figure class="content-card figure-card">
-              <div class="figure-slot">
-                <span>figures/teaser.png</span>
-              </div>
-              <figcaption>Hero teaser image. Best as a wide PNG or JPG.</figcaption>
-            </figure>
-
-            <figure class="content-card figure-card">
-              <div class="figure-slot">
-                <span>figures/method.png</span>
-              </div>
-              <figcaption>Method schematic or pipeline graphic.</figcaption>
-            </figure>
-
-            <figure class="content-card figure-card">
-              <div class="figure-slot">
-                <span>figures/results-1.png</span>
-              </div>
-              <figcaption>Main results panel. Use a high-resolution PNG.</figcaption>
-            </figure>
-
-            <figure class="content-card figure-card">
-              <div class="figure-slot">
-                <span>figures/results-2.png</span>
-              </div>
-              <figcaption>Secondary comparison or ablation figure.</figcaption>
-            </figure>
+            </p> -->
           </div>
         </section>
 
@@ -121,10 +135,13 @@
             <h2>Embedded demo</h2>
           </div>
           <div class="content-card media-embed">
-            <video controls preload="metadata" poster="figures/teaser.png">
-              <source src="Zero-Shot Robot Design with Residual Physics.mp4" type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
+            <iframe
+              src="https://www.youtube.com/embed/UTUpAdbjtbc"
+              title="Zero-Shot Robot Design with Residual Physics video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
           </div>
         </section>
 
@@ -134,17 +151,115 @@
             <h2>Paper reference</h2>
           </div>
           <div class="content-card citation-card">
-<pre>@article{matthews2026residualdesign,
+<pre id="citation-bibtex">@inproceedings{matthews2026residualdesign,
   title={Zero-Shot Robot Design with Residual Physics},
   author={Matthews, David and Kriegman, Sam},
+  booktitle={Proceedings of the Artificial Life Conference 2026 (ALIFE 2026)},
   year={2026}
 }</pre>
-            <button class="button secondary copy-button" type="button" data-copy-target="@article{matthews2026residualdesign,\n  title={Zero-Shot Robot Design with Residual Physics},\n  author={Matthews, David and Kriegman, Sam},\n  year={2026}\n}">
+            <button class="button secondary copy-button" type="button" data-copy-source="citation-bibtex">
               Copy citation
             </button>
           </div>
         </section>
+
+<!-- 
+        <section class="section reveal" id="figures">
+          <div class="section-heading">
+            <p class="eyebrow">Figures</p>
+            <h2>Where to place the paper visuals</h2>
+          </div>
+
+          <div class="figure-grid">
+            <figure
+              class="content-card figure-card lightbox-trigger"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="figures/fig2.pdf"
+              data-lightbox-type="pdf"
+              data-lightbox-title="Figure 2"
+              data-lightbox-caption="Figure 2. Click to enlarge the PDF figure."
+              aria-label="Enlarge figure 2"
+            >
+              <iframe class="figure-slot pdf-frame" src="figures/fig2.pdf" title="Figure 2"></iframe>
+              <button class="figure-open" type="button" aria-hidden="true"></button>
+              <figcaption>Figure 2. Open the PDF directly for the full-resolution version.</figcaption>
+            </figure>
+
+            <figure
+              class="content-card figure-card lightbox-trigger"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="figures/fig3.pdf"
+              data-lightbox-type="pdf"
+              data-lightbox-title="Figure 3"
+              data-lightbox-caption="Figure 3. Click to enlarge the PDF figure."
+              aria-label="Enlarge figure 3"
+            >
+              <iframe class="figure-slot pdf-frame" src="figures/fig3.pdf" title="Figure 3"></iframe>
+              <button class="figure-open" type="button" aria-hidden="true"></button>
+              <figcaption>Figure 3. Method or comparison panel from the uploaded figures.</figcaption>
+            </figure>
+
+            <figure
+              class="content-card figure-card lightbox-trigger"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="figures/fig4.pdf"
+              data-lightbox-type="pdf"
+              data-lightbox-title="Figure 4"
+              data-lightbox-caption="Figure 4. Click to enlarge the PDF figure."
+              aria-label="Enlarge figure 4"
+            >
+              <iframe class="figure-slot pdf-frame" src="figures/fig4.pdf" title="Figure 4"></iframe>
+              <button class="figure-open" type="button" aria-hidden="true"></button>
+              <figcaption>Figure 4. Additional paper figure shown inline as a PDF preview.</figcaption>
+            </figure>
+
+            <figure
+              class="content-card figure-card lightbox-trigger"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="figures/fig5.png"
+              data-lightbox-type="img"
+              data-lightbox-title="Figure 5"
+              data-lightbox-caption="Figure 5. Click to enlarge the PNG figure."
+              aria-label="Enlarge figure 5"
+            >
+              <img class="figure-slot raster-frame" src="figures/fig5.png" alt="Figure 5 from the paper" />
+              <button class="figure-open" type="button" aria-hidden="true"></button>
+              <figcaption>Figure 5. PNG figure preview for the website.</figcaption>
+            </figure>
+
+            <figure
+              class="content-card figure-card lightbox-trigger"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="figures/fig6.jpg"
+              data-lightbox-type="img"
+              data-lightbox-title="Figure 6"
+              data-lightbox-caption="Figure 6. Click to enlarge the JPG figure."
+              aria-label="Enlarge figure 6"
+            >
+              <img class="figure-slot raster-frame" src="figures/fig6.jpg" alt="Figure 6 from the paper" />
+              <button class="figure-open" type="button" aria-hidden="true"></button>
+              <figcaption>Figure 6. Raster export from the uploaded assets.</figcaption>
+            </figure>
+          </div>
+        </section> -->
+
+        
       </main>
+    </div>
+
+    <div class="lightbox" aria-hidden="true" hidden>
+      <div class="lightbox-backdrop" data-lightbox-close></div>
+      <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+        <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close enlarged figure">Close</button>
+        <h3 id="lightbox-title"></h3>
+        <div class="lightbox-body"></div>
+        <p class="lightbox-caption"></p>
+      </div>
     </div>
   </body>
 </html>
