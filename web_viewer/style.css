@@ -1,0 +1,78 @@
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 1000px;
+  margin: 2rem auto;
+  color: #222;
+}
+
+h1 {
+  font-size: 1.4rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+
+.controls label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+#viewer-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #e8f2fb;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#scrubber {
+  flex: 1;
+}
+
+#frame-label,
+#fitness-label {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#status-message {
+  color: #a00;
+  min-height: 1.2em;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-top: 2rem;
+}
+
+.hint {
+  color: #555;
+  margin-top: 0;
+}
+
+#depth-plot {
+  width: 100%;
+}
+
+#debug-stats {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  background: rgba(0, 0, 0, 0.75);
+  color: #0f0;
+  font-family: monospace;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  white-space: pre;
+  pointer-events: none;
+  z-index: 1000;
+}
+
