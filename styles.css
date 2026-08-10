@@ -89,6 +89,13 @@ h1 {
   color: var(--accent-strong);
 }
 
+.affiliation {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .lede {
   margin: 18px 0 0;
   max-width: 62ch;
@@ -208,6 +215,43 @@ h1 {
   pointer-events: none;
   background: #fff;
   object-fit: contain;
+}
+
+.teaser-live-card {
+  display: grid;
+  gap: 12px;
+}
+
+.teaser-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.teaser-card-link:focus-visible {
+  outline: 3px solid rgba(109, 57, 31, 0.35);
+  outline-offset: 3px;
+  border-radius: 20px;
+}
+
+.teaser-live-frame-wrap {
+  border-radius: 18px;
+  border: 1px solid rgba(109, 57, 31, 0.14);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.teaser-live-frame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: 0;
+  background: #fff;
+  pointer-events: none;
+}
+
+.teaser-jump {
+  width: fit-content;
 }
 
 
@@ -443,6 +487,170 @@ h1 {
   width: fit-content;
 }
 
+.interactive-shell {
+  padding: 20px;
+  overflow: hidden;
+}
+
+.interactive-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.interactive-panel {
+  border-radius: 22px;
+  padding: 16px;
+  border: 1px solid rgba(109, 57, 31, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(247, 236, 224, 0.82));
+  min-width: 0;
+}
+
+.interactive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.interactive-toolbar h3 {
+  font-size: clamp(1.4rem, 2.1vw, 1.8rem);
+}
+
+.focus-button {
+  padding: 9px 14px;
+}
+
+.interactive-shell .controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.interactive-shell .controls > * {
+  min-width: 0;
+}
+
+.interactive-shell #robot-select {
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.interactive-shell .controls label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.interactive-shell select,
+.interactive-shell button,
+.interactive-shell input[type='range'] {
+  font: inherit;
+}
+
+.interactive-shell #play-pause {
+  border: 1px solid rgba(109, 57, 31, 0.2);
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.interactive-shell #viewer-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px solid rgba(109, 57, 31, 0.16);
+  background: linear-gradient(180deg, #edf5fb 0%, #e1edf7 100%);
+}
+
+.interactive-shell #scrubber {
+  flex: 1;
+}
+
+.interactive-shell #frame-label,
+.interactive-shell #fitness-label {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.interactive-status {
+  color: #a00;
+  min-height: 1.2em;
+  margin: 0.35rem 0 0;
+}
+
+.plot-panel .hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+#depth-plot {
+  width: 100%;
+  min-height: 420px;
+  min-width: 0;
+}
+
+.plot-panel .js-plotly-plot,
+.plot-panel .plotly,
+.plot-panel .plot-container {
+  max-width: 100%;
+}
+
+.interactive-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.interactive-focus[hidden] {
+  display: none;
+}
+
+.interactive-focus-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 12, 8, 0.74);
+  backdrop-filter: blur(8px);
+}
+
+.interactive-focus-panel {
+  position: relative;
+  width: min(1220px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border-radius: 28px;
+  padding: 22px;
+  background: #fcf7f0;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+}
+
+.interactive-focus-panel h3 {
+  margin: 4px 0 16px;
+  font-size: 1.9rem;
+}
+
+.interactive-focus-body {
+  width: 100%;
+}
+
+.interactive-panel.is-focused {
+  border-color: rgba(109, 57, 31, 0.25);
+  box-shadow: 0 20px 46px rgba(41, 27, 16, 0.14);
+}
+
 .reveal {
   animation: floatIn 700ms ease both;
 }
@@ -468,6 +676,16 @@ h1 {
   }
 
   .figure-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .interactive-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1180px) {
+  .interactive-layout {
     grid-template-columns: 1fr;
   }
 }
@@ -497,8 +715,45 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .interactive-shell {
+    padding: 14px;
+  }
+
+  .interactive-panel {
+    padding: 14px;
+  }
+
+  .interactive-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .interactive-toolbar .button {
+    width: auto;
+  }
+
+  .scrubber-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 4px;
+  }
+
+  .interactive-shell #frame-label,
+  .interactive-shell #fitness-label {
+    white-space: normal;
+  }
+
+  #depth-plot {
+    min-height: 300px;
+  }
+
   .teaser-stack {
     grid-template-columns: 1fr;
+  }
+
+  .teaser-live-frame {
+    height: 300px;
   }
 
   .lightbox {
@@ -506,6 +761,14 @@ h1 {
   }
 
   .lightbox-panel {
+    padding: 16px;
+  }
+
+  .interactive-focus {
+    padding: 12px;
+  }
+
+  .interactive-focus-panel {
     padding: 16px;
   }
 

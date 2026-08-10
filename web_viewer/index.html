@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robot Trajectory Viewer</title>
+  <script>
+    if (new URLSearchParams(window.location.search).has('teaser')) {
+      document.documentElement.classList.add('teaser-mode');
+      const teaserStyle = document.createElement('style');
+      teaserStyle.textContent = `
+        html.teaser-mode body { max-width: none; margin: 0; padding: 0; }
+        html.teaser-mode h1,
+        html.teaser-mode .controls,
+        html.teaser-mode #status-message,
+        html.teaser-mode h2,
+        html.teaser-mode .hint,
+        html.teaser-mode #depth-plot { display: none !important; }
+        html.teaser-mode #viewer-canvas { border: 0; border-radius: 0; }
+      `;
+      document.head.appendChild(teaserStyle);
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>

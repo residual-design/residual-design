@@ -16,6 +16,19 @@ const LAND_COLOR = '#8b4513';
 const DEFAULT_FRAMERATE = 60;
 const STATS_INTERVAL_MS = 500;
 
+const VIEWER_CONFIG = window.WebViewerConfig || {};
+const DATA_ROOT = (VIEWER_CONFIG.dataRoot || 'data').replace(/\/+$/, '');
+const MANIFEST_PATH = VIEWER_CONFIG.manifestPath || `${DATA_ROOT}/manifest.json`;
+
+function resolveDataPath(path) {
+  if (!path) return path;
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path;
+  if (path.startsWith('data/')) {
+    return `${DATA_ROOT}/${path.slice(5)}`;
+  }
+  return path;
+}
+
 // Enable via `?debug` in the URL (e.g. index.html?debug), or at runtime from
 // the browser console with `setDebug(true)` / `setDebug(false)`.
 let DEBUG = new URLSearchParams(window.location.search).has('debug');
@@ -91,11 +104,11 @@ function setCanvasResolution() {
 
 async function loadManifest() {
   try {
-    const res = await fetch('data/manifest.json');
+    const res = await fetch(MANIFEST_PATH);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const manifest = await res.json();
     if (!manifest.robots || manifest.robots.length === 0) {
-      statusMessage.textContent = 'No robots found in data/manifest.json.';
+      statusMessage.textContent = `No robots found in ${MANIFEST_PATH}.`;
       return;
     }
     for (const r of manifest.robots) {
@@ -107,20 +120,21 @@ async function loadManifest() {
     }
     await loadRobot(manifest.robots[0].file);
   } catch (err) {
-    statusMessage.textContent = `Failed to load data/manifest.json: ${err.message}`;
+    statusMessage.textContent = `Failed to load ${MANIFEST_PATH}: ${err.message}`;
   }
 }
 
 async function loadRobot(file) {
   stopPlayback();
   statusMessage.textContent = 'Loading...';
+  const resolvedFile = resolveDataPath(file);
   try {
-    const res = await fetch(file);
+    const res = await fetch(resolvedFile);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     currentData = await res.json();
     statusMessage.textContent = '';
   } catch (err) {
-    statusMessage.textContent = `Failed to load ${file}: ${err.message}`;
+    statusMessage.textContent = `Failed to load ${resolvedFile}: ${err.message}`;
     currentData = null;
     return;
   }

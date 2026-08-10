@@ -7,6 +7,27 @@
 // GROUP_STYLES is defined in group_styles.js (loaded before this file).
 const DEFAULT_COLORS = ['#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22'];
 const JITTER_WIDTH = 0.15;
+const HIDDEN_BASELINE_GROUPS = new Set(['flat', 'fluid_mlp']);
+const GROUP_RENDER_PRIORITY = new Map([
+  ['flat_adapt', 0],
+  ['fluid_gt', 1],
+  ['fluid_mlp_adapt', 2],
+]);
+
+const DEPTH_PLOT_CONFIG = window.WebViewerConfig || {};
+const DEPTH_DATA_ROOT = (DEPTH_PLOT_CONFIG.dataRoot || 'data').replace(/\/+$/, '');
+const DEPTH_MANIFEST_PATH = DEPTH_PLOT_CONFIG.manifestPath || `${DEPTH_DATA_ROOT}/manifest.json`;
+
+function robotPointKey(robot) {
+  if (robot.id) return String(robot.id);
+  if (robot.file) return String(robot.file);
+  const seed = robot.seed !== undefined && robot.seed !== null ? robot.seed : 'seed';
+  const puddleDepth =
+    robot.puddle_depth !== undefined && robot.puddle_depth !== null
+      ? robot.puddle_depth
+      : 'depth';
+  return `${robot.group || 'group'}-${seed}-${puddleDepth}`;
+}
 
 // Deterministic string hash -> [0, 1), so jitter is stable across reloads.
 function hashUnit(str) {
@@ -22,19 +43,24 @@ async function buildDepthPlot() {
   const plotDiv = document.getElementById('depth-plot');
   if (!plotDiv) return;
 
+  if (!window.Plotly || typeof window.Plotly.newPlot !== 'function') {
+    plotDiv.textContent = 'Plotly failed to load.';
+    return;
+  }
+
   let manifest;
   try {
-    const res = await fetch('data/manifest.json');
+    const res = await fetch(DEPTH_MANIFEST_PATH);
     manifest = await res.json();
   } catch (err) {
-    plotDiv.textContent = `Failed to load data/manifest.json: ${err.message}`;
+    plotDiv.textContent = `Failed to load ${DEPTH_MANIFEST_PATH}: ${err.message}`;
     return;
   }
 
   const robots = (manifest.robots || []).filter(
     (r) => r.group !== undefined && r.puddle_depth !== undefined);
   if (robots.length === 0) {
-    plotDiv.textContent = 'No plottable (group/puddle_depth) entries in data/manifest.json.';
+    plotDiv.textContent = `No plottable (group/puddle_depth) entries in ${DEPTH_MANIFEST_PATH}.`;
     return;
   }
 
@@ -44,19 +70,33 @@ async function buildDepthPlot() {
     byGroup.get(r.group).push(r);
   }
 
+  const groupedEntries = [...byGroup.entries()].sort(([groupA], [groupB]) => {
+    const priorityA = GROUP_RENDER_PRIORITY.has(groupA)
+      ? GROUP_RENDER_PRIORITY.get(groupA)
+      : -1;
+    const priorityB = GROUP_RENDER_PRIORITY.has(groupB)
+      ? GROUP_RENDER_PRIORITY.get(groupB)
+      : -1;
+    if (priorityA !== priorityB) return priorityA - priorityB;
+    return String(groupA).localeCompare(String(groupB));
+  });
+
   const traces = [];
   let colorIdx = 0;
-  for (const [group, groupRobots] of byGroup) {
+  for (const [group, groupRobots] of groupedEntries) {
     const style = GROUP_STYLES[group] || {
       label: group,
       color: DEFAULT_COLORS[colorIdx++ % DEFAULT_COLORS.length],
     };
+    const baselineHidden = HIDDEN_BASELINE_GROUPS.has(group);
+    const initialVisibility = baselineHidden ? 'legendonly' : true;
 
     const scatterX = groupRobots.map(
-      (r) => r.puddle_depth + (hashUnit(r.id) - 0.5) * JITTER_WIDTH);
+      (r) => r.puddle_depth + (hashUnit(robotPointKey(r)) - 0.5) * JITTER_WIDTH);
     traces.push({
       type: 'scatter',
       mode: 'markers',
+      visible: initialVisibility,
       name: style.label,
       legendgroup: group,
       x: scatterX,
@@ -80,6 +120,7 @@ async function buildDepthPlot() {
       name: `${style.label} (mean)`,
       legendgroup: group,
       showlegend: false,
+      visible: initialVisibility,
       x: depths,
       y: depths.map((d) => {
         const vals = byDepth.get(d);
@@ -90,14 +131,22 @@ async function buildDepthPlot() {
     });
   }
 
+  const isNarrow = window.innerWidth < 600;
   const layout = {
     xaxis: { title: 'Slush Depth (m)' },
     yaxis: { title: 'Fitness (m)' },
     hovermode: 'closest',
     height: 500,
-    margin: { t: 20 },
+    margin: isNarrow ? { t: 20, b: 100, l: 45, r: 15 } : { t: 20, b: 100 },
+    legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 },
+
   };
-  Plotly.newPlot(plotDiv, traces, layout, { responsive: true });
+  try {
+    await Plotly.newPlot(plotDiv, traces, layout, { responsive: true });
+  } catch (err) {
+    plotDiv.textContent = `Failed to render plot: ${err.message}`;
+    return;
+  }
 
   const selectFromPoint = (evt) => {
     const point = evt.points && evt.points[0];
