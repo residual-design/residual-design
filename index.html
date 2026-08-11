@@ -130,15 +130,12 @@
                 <div class="interactive-toolbar">
                   <h3>Robot Playback</h3>
                 </div>
-
+        
                 <div class="controls">
-                  <label for="robot-select">Robot</label>
-                  <select id="robot-select"></select>
+                <button id="play-pause" class="track-toggle-btn">Pause</button>
 
-                  <button id="play-pause" type="button">Pause</button>
-
-                  <label for="speed-select">Speed</label>
-                  <select id="speed-select">
+                <label for="speed-select">Speed</label>
+                <select id="speed-select">
                     <option value="0.25">0.25x</option>
                     <option value="0.5">0.5x</option>
                     <option value="1">1x</option>
@@ -146,25 +143,19 @@
                     <option value="4" selected>4x</option>
                     <option value="8">8x</option>
                     <option value="16">16x</option>
-                  </select>
-
-                  <label class="checkbox">
-                    <input type="checkbox" id="show-trajectory" checked /> trails
-                  </label>
-                  <label class="checkbox">
-                    <input type="checkbox" id="show-joints" /> joints
-                  </label>
+                </select>
                 </div>
-
+ 
+                <div id="track-buttons" class="track-buttons" aria-label="Extra trace toggles"></div>
+                <div id="hover-info" class="hover-info" aria-live="polite"></div>
                 <canvas id="viewer-canvas" width="960" height="540" aria-label="Robot animation viewer"></canvas>
 
-                <div class="controls scrubber-row">
-                  <input type="range" id="scrubber" min="0" max="0" value="0" />
-                  <span id="frame-label">Frame 0 / 0</span>
-                  <span id="fitness-label"></span>
+                <div class="controls">
+                    <span id="frame-label">Frame 0 / 0</span>
+                    <span id="fitness-label"></span>
                 </div>
 
-                <p id="status-message" class="interactive-status"></p>
+                <p id="status-message"></p>
               </article>
 
               <article class="interactive-panel plot-panel" id="plot-panel">

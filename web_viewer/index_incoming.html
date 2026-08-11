@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Trajectory Viewer</title>
+  <script>
+    if (new URLSearchParams(window.location.search).has('teaser')) {
+      document.documentElement.classList.add('teaser-mode');
+      const teaserStyle = document.createElement('style');
+      teaserStyle.textContent = `
+        html.teaser-mode body { max-width: none; margin: 0; padding: 0; }
+        html.teaser-mode h1,
+        html.teaser-mode .controls,
+        html.teaser-mode #status-message,
+        html.teaser-mode h2,
+        html.teaser-mode .hint,
+        html.teaser-mode #depth-plot { display: none !important; }
+        html.teaser-mode #viewer-canvas { border: 0; border-radius: 0; }
+      `;
+      document.head.appendChild(teaserStyle);
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <h1>Hover over a point to select a robot</h1>
+
+  <div class="layout">
+    <div class="panel viewer-panel">
+      <div class="controls">
+        <button id="play-pause" class="track-toggle-btn">Pause</button>
+
+        <label for="speed-select">Speed</label>
+        <select id="speed-select">
+          <option value="0.25">0.25x</option>
+          <option value="0.5">0.5x</option>
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="4" selected>4x</option>
+          <option value="8">8x</option>
+          <option value="16">16x</option>
+        </select>
+      </div>
+
+      <div id="track-buttons" class="track-buttons" aria-label="Extra trace toggles"></div>
+      <div id="hover-info" class="hover-info" aria-live="polite"></div>
+      <canvas id="viewer-canvas" width="960" height="540"></canvas>
+
+      <div class="controls">
+        <span id="frame-label">Frame 0 / 0</span>
+        <span id="fitness-label"></span>
+      </div>
+
+      <p id="status-message"></p>
+    </div>
+
+    <div class="panel plot-panel">
+      <div id="depth-plot"></div>
+      <!-- <h2>Fitness vs. Slush Depth</h2> -->
+      <!-- <p class="hint">Hover or click a point to load its animation above.</p> -->
+    </div>
+  </div>
+
+  <script src="group_styles.js"></script>
+  <script src="viewer.js"></script>
+  <script src="depth_plot.js"></script>
+</body>
+
+</html>
