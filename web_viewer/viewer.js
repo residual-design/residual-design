@@ -42,11 +42,28 @@ const showTrajectoryCheckbox = document.getElementById('show-trajectory') || { c
 const showJointsCheckbox = document.getElementById('show-joints') || { checked: false };
 const scrubber = document.getElementById('scrubber');
 const frameLabel = document.getElementById('frame-label');
-const fitnessLabel = document.getElementById('fitness-label');
+// const fitnessLabel = document.getElementById('fitness-label');
 const statusMessage = document.getElementById('status-message');
 const trackButtonsContainer = document.getElementById('track-buttons');
 const hoverInfo = document.getElementById('hover-info');
 let debugStatsEl = null;
+
+// Extra-trace visibility toggles, keyed by track group key (e.g. 'ensemble'
+// or a track id). Persists across robot switches so a toggle made on one
+// robot carries over to the next; groups not seen yet default to visible.
+const trackVisibilityPrefs = new Map();
+
+// Manifest robot entries keyed by file path, used to build human-readable
+// labels (e.g. for the loading status message) without a visible <select>.
+const robotLabels = new Map();
+
+function labelForRobot(r) {
+  const groupLabel = (GROUP_STYLES[r.group] || {}).label || r.group;
+  const seed = String(r.seed).padStart(2, '0');
+  const depth = r.puddle_depth.toFixed(1).padStart(3, ' ');
+  const fit = r.fitness.toFixed(2).padStart(6, ' ');
+  return `Optimized with ${groupLabel}\nseed: ${seed} | depth: ${depth}m | fit: ${fit}m`;
+}
 
 let currentData = null;
 let currentFrame = 0;
@@ -96,6 +113,14 @@ function reportStats(now, targetFps) {
   resetStatsWindow(now);
 }
 
+function setStatusMessage(text) {
+  statusMessage.textContent = '';
+  String(text).split('\n').forEach((line, i) => {
+    if (i > 0) statusMessage.appendChild(document.createElement('br'));
+    statusMessage.appendChild(document.createTextNode(line));
+  });
+}
+
 function setCanvasResolution() {
   // Keep backing resolution crisp regardless of the CSS-scaled display size.
   const rect = canvas.getBoundingClientRect();
@@ -110,35 +135,38 @@ async function loadManifest() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const manifest = await res.json();
     if (!manifest.robots || manifest.robots.length === 0) {
-      statusMessage.textContent = `No robots found in ${MANIFEST_PATH}.`;
+      setStatusMessage(`No robots found in ${MANIFEST_PATH}.`);
       return;
     }
     for (const r of manifest.robots) {
-      const opt = document.createElement('option');
-      opt.value = r.file;
-      const groupLabel = (GROUP_STYLES[r.group] || {}).label || r.group;
-      opt.textContent = `Optimized with ${groupLabel} (seed: ${r.seed}) depth: ${r.puddle_depth}m, fit: ${r.fitness.toFixed(2)}m`;
-      if (robotSelect) {
-        robotSelect.appendChild(opt);
+      robotLabels.set(r.file, labelForRobot(r));
+    }
+    if (robotSelect) {
+        for (const r of manifest.robots) {
+            const opt = document.createElement('option');
+            opt.value = r.file;
+            opt.textContent = robotLabels.get(r.file);
+            robotSelect.appendChild(opt);
       }
     }
     await loadRobot(manifest.robots[0].file);
   } catch (err) {
-    statusMessage.textContent = `Failed to load ${MANIFEST_PATH}: ${err.message}`;
+    setStatusMessage(`Failed to load ${MANIFEST_PATH}: ${err.message}`);
   }
 }
 
 async function loadRobot(file) {
   stopPlayback();
-  statusMessage.textContent = 'Loading...';
+  const label = robotLabels.get(file) || file;
+  setStatusMessage(label);
   const resolvedFile = resolveDataPath(file);
   try {
     const res = await fetch(resolvedFile);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     currentData = await res.json();
-    statusMessage.textContent = '';
+    setStatusMessage(label);
   } catch (err) {
-    statusMessage.textContent = `Failed to load ${resolvedFile}: ${err.message}`;
+    setStatusMessage(`Failed to load ${resolvedFile}: ${err.message}`);
     currentData = null;
     return;
   }
@@ -151,7 +179,7 @@ async function loadRobot(file) {
     scrubber.max = Math.max(0, frameCount - 1);
     scrubber.value = 0;
   }
-  fitnessLabel.textContent = `Fitness: ${currentData.fitness.toFixed(2)} m`;
+//   fitnessLabel.textContent = `Fitness: ${currentData.fitness.toFixed(2)} m`;
   renderTrackControls();
   computeViewBounds();
   drawFrame(0);
@@ -181,6 +209,19 @@ function getTrackEntries(data) {
 
 function getVisibleTracks(data) {
   return getTrackEntries(data).filter((track) => track.visible !== false);
+}
+
+function isPrimaryTrack(track) {
+  return track.kind === 'primary' || track.id === 'primary';
+}
+
+// Draw order should place the primary track last so it always renders on top
+// of ensemble/comparison traces.
+function getVisibleTracksDrawOrder(data) {
+  const visible = getVisibleTracks(data);
+  const nonPrimary = visible.filter((track) => !isPrimaryTrack(track));
+  const primary = visible.filter((track) => isPrimaryTrack(track));
+  return [...nonPrimary, ...primary];
 }
 
 function getPrimaryTrack(data) {
@@ -228,20 +269,38 @@ function getFrameCount(data) {
   return Array.isArray(data && data.frames) ? data.frames.length : 0;
 }
 
-function computeViewBounds() {
-  const d = currentData;
+function trackBBox(track) {
+  const frames = Array.isArray(track.frames) ? track.frames : [];
   let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
-  for (const track of getVisibleTracks(d)) {
-    const frames = Array.isArray(track.frames) ? track.frames : [];
-    for (const frame of frames) {
-      for (const [x, y] of frame) {
-        if (x < xMin) xMin = x;
-        if (x > xMax) xMax = x;
-        if (y < yMin) yMin = y;
-        if (y > yMax) yMax = y;
-      }
+  for (const frame of frames) {
+    for (const [x, y] of frame) {
+      if (x < xMin) xMin = x;
+      if (x > xMax) xMax = x;
+      if (y < yMin) yMin = y;
+      if (y > yMax) yMax = y;
     }
   }
+  if (xMin > xMax || yMin > yMax) return null;
+  return { xMin, xMax, yMin, yMax };
+}
+
+function computeViewBounds() {
+  const d = currentData;
+  // Base the camera on whichever visible trace spans the largest area,
+  // rather than the union of every visible trace (a single far-flung
+  // ensemble member shouldn't zoom the whole view out).
+  let best = null;
+  let bestArea = -Infinity;
+  for (const track of getVisibleTracks(d)) {
+    const bbox = trackBBox(track);
+    if (!bbox) continue;
+    const area = (bbox.xMax - bbox.xMin) * (bbox.yMax - bbox.yMin);
+    if (area > bestArea) {
+      bestArea = area;
+      best = bbox;
+    }
+  }
+  let { xMin, xMax, yMin, yMax } = best || { xMin: -5, xMax: 15, yMin: -6, yMax: 5 };
   const pad = 2;
   yMin = Math.min(yMin, d.ground_height) - pad;
   yMax += pad;
@@ -276,20 +335,34 @@ function worldScale() {
   return canvas.width / (viewBounds.xMax - viewBounds.xMin);
 }
 
+// Tallest track-buttons row height seen since the last resize/reload. The
+// row is only allowed to grow from switching robots, never shrink, so the
+// canvas doesn't jump when hovering onto a robot with fewer/no extra tracks;
+// it's reset in the resize handler so it can shrink to fit the new layout.
+let trackRowMinHeight = 0;
+
 function renderTrackControls() {
   if (!trackButtonsContainer) return;
   const controlGroups = getTrackControlGroups(currentData);
   trackButtonsContainer.innerHTML = '';
-  if (controlGroups.length === 0) {
-    trackButtonsContainer.style.display = 'none';
-    return;
-  }
-  trackButtonsContainer.style.display = 'flex';
+  trackButtonsContainer.style.minHeight = '';
   controlGroups.forEach((group) => {
+    // Apply any remembered preference for this group; otherwise fall back to
+    // the data's own default visibility and remember that as the baseline.
+    let isVisible;
+    if (trackVisibilityPrefs.has(group.key)) {
+      isVisible = trackVisibilityPrefs.get(group.key);
+      group.tracks.forEach((track) => {
+        track.visible = isVisible;
+      });
+    } else {
+      isVisible = group.tracks.some((track) => track.visible !== false);
+      trackVisibilityPrefs.set(group.key, isVisible);
+    }
+
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'track-toggle-btn';
-    const isVisible = group.tracks.some((track) => track.visible !== false);
     button.textContent = isVisible ? `Click to hide ${group.label} behavior` : `Click to show ${group.label} behavior`;
     button.dataset.trackId = group.key;
     if (isVisible) {
@@ -300,11 +373,15 @@ function renderTrackControls() {
       group.tracks.forEach((track) => {
         track.visible = nextVisible;
       });
+      trackVisibilityPrefs.set(group.key, nextVisible);
       renderTrackControls();
+      computeViewBounds();
       drawFrame(currentFrame);
     });
     trackButtonsContainer.appendChild(button);
   });
+  trackRowMinHeight = Math.max(trackRowMinHeight, trackButtonsContainer.offsetHeight);
+  trackButtonsContainer.style.minHeight = `${trackRowMinHeight}px`;
 }
 
 function clearHoverInfo() {
@@ -408,7 +485,7 @@ function drawFrame(frameIdx) {
   const d = currentData;
   const frameCount = getFrameCount(d);
   const clampedFrameIdx = Math.max(0, Math.min(frameIdx, Math.max(0, frameCount - 1)));
-  const visibleTracks = getVisibleTracks(d);
+  const visibleTracks = getVisibleTracksDrawOrder(d);
   const scale = worldScale();
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -493,6 +570,7 @@ function startPlayback() {
   lastFrameTime = performance.now();
   resetStatsWindow(lastFrameTime);
   playPauseBtn.textContent = 'Pause';
+  playPauseBtn.classList.add('active');
   animHandle = requestAnimationFrame(playbackLoop);
 }
 
@@ -500,6 +578,7 @@ function stopPlayback() {
   playing = false;
   if (animHandle) cancelAnimationFrame(animHandle);
   playPauseBtn.textContent = 'Play';
+  playPauseBtn.classList.remove('active');
 }
 
 function playbackLoop(now) {
@@ -556,6 +635,8 @@ canvas.addEventListener('mouseleave', clearHoverInfo);
 
 window.addEventListener('resize', () => {
   setCanvasResolution();
+  trackRowMinHeight = 0;
+  renderTrackControls();
   if (currentData) {
     computeViewBounds();
     drawFrame(currentFrame);

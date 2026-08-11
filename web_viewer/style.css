@@ -5,8 +5,44 @@ body {
   color: #222;
 }
 
+@media (max-width: 600px) {
+  body {
+    margin: 1rem 0.5rem;
+  }
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panel {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  body {
+    max-width: 1400px;
+  }
+}
+
+/* Side-by-side whenever there's enough width, or enough height paired with
+   moderate width, so the whole page fits without a scrollbar. */
+@media (min-width: 900px), (min-width: 700px) and (min-height: 900px) {
+  .layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .panel {
+    flex: 1 1 0;
+  }
+}
+
 h1 {
   font-size: 1.4rem;
+  text-align: center;
 }
 
 .controls {
@@ -23,6 +59,14 @@ h1 {
   gap: 0.25rem;
 }
 
+#robot-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 #viewer-canvas {
   width: 100%;
   height: auto;
@@ -30,6 +74,38 @@ h1 {
   background: #e8f2fb;
   border: 1px solid #ccc;
   border-radius: 4px;
+}
+
+.track-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.track-toggle-btn {
+  flex-shrink: 0;
+  border: 1px solid #b8c4d1;
+  background: #f6f8fa;
+  color: #2d3a48;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.track-toggle-btn.active {
+  background: #1f77b4;
+  color: white;
+  border-color: #1f77b4;
+}
+
+.hover-info {
+  min-height: 1.25rem;
+  margin: 0 0 0.45rem;
+  color: #355;
+  font-size: 0.92rem;
 }
 
 #scrubber {
@@ -42,19 +118,26 @@ h1 {
   white-space: nowrap;
 }
 
+#frame-label {
+  margin-left: auto;
+}
+
 #status-message {
   color: #a00;
-  min-height: 1.2em;
+  min-height: 2.4em;
+  white-space: pre-line;
 }
 
 h2 {
   font-size: 1.15rem;
-  margin-top: 2rem;
+  margin-top: 0.5rem;
+  text-align: center;
 }
 
 .hint {
   color: #555;
   margin-top: 0;
+  text-align: center;
 }
 
 #depth-plot {

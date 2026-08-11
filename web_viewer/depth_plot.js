@@ -102,7 +102,7 @@ async function buildDepthPlot() {
       x: scatterX,
       y: groupRobots.map((r) => r.fitness),
       customdata: groupRobots.map((r) => r.file),
-      text: groupRobots.map((r) => r.label),
+      text: groupRobots.map((r) => labelForRobot(r).replace('\n', '<br>')),
       hovertemplate: '%{text}<extra></extra>',
       marker: { color: style.color, size: 7, opacity: 0.65 },
     });
